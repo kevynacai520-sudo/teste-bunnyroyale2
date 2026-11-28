@@ -1000,7 +1000,7 @@ html body.touch #bBag{top:calc(42px + var(--st,0px))}
     #scopeRet{position:absolute;left:50%;top:50%;width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%)}
     #scopeMount{position:absolute;left:50%;bottom:calc(50% - var(--r) + 1.6vmin);width:22vmin;height:7vmin;transform:translateX(-50%);
       background:linear-gradient(#202226,#050506);border-radius:50% 50% 0 0/100% 100% 0 0}
-    body.scoped #crosshair{display:none !important}#scopeHousing{width:100vw !important;height:100vh !important;clip-path:none !important;background:#000 !important;-webkit-mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important;mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important}#scopeImg{position:absolute;left:50%;top:50%;height:100vmin;width:auto;transform:translate(-50%,-50%);pointer-events:none;user-select:none}#scopeMount{display:none !important}#scopeHousing{display:none !important}#config .cg-tab:nth-child(3){display:none !important}#crosshair{pointer-events:none !important}
+    body.scoped #crosshair{display:none !important}#scopeHousing{width:100vw !important;height:100vh !important;clip-path:none !important;background:#000 !important;-webkit-mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important;mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important}#scopeImg{position:absolute;left:50%;top:50%;height:100vmin;width:auto;transform:translate(-50%,-50%);pointer-events:none;user-select:none}#scopeMount{display:none !important}#scopeHousing{display:none !important}#crosshair{pointer-events:none !important}
   </style>
 
 <div id="titleScreen" role="dialog" aria-label="Bunny Royale">
@@ -12370,7 +12370,7 @@ const CG_TAB_BODY = [
     cgRow('Sombra', cgSeg('sh', [['Desligado', false], ['Ligado', true]])) +
     cgRow('Limite de FPS', cgSeg('fps', [['30', 30], ['60', 60], ['120', 120]])) +
     cgSec('FILTROS') + '<div class="cg-filters">' + CG_FILTERS.map((n, i) => `<div class="cg-f${i === cgGet('flt') ? ' on' : ''}" data-flt="${i}"><div style="filter:${CG_FX[i]}"></div>${n}</div>`).join('') + '</div>',
-  () => cgSec('HUD') + [
+  () => CG_TAB_BODY[1]() + cgSec('HUD') + [
     cgRow('Minimapa', cgTg('mini')), cgRow('Armas e munição', cgTg('wpn')), cgRow('Barra de vida', cgTg('hp')),
     cgRow('Placar (vivos / abates)', cgTg('kv')), cgRow('Mira na tela', cgTg('cross')), cgRow('Mostrar FPS', cgTg('showFps')),
     cgRow('Tamanho do HUD', cgSeg('hz', [['80%', 80], ['100%', 100], ['120%', 120]]))].join(''),
@@ -15748,12 +15748,13 @@ async function init() {
   setInterval(() => { btn.style.display = (matchRunning && !matchOver && !open && !settingsOpen) ? 'block' : 'none'; }, 300);
 })();
 
-$('restartBtn').onclick = () => { try { if (!window.__NET_ON) sessionStorage.setItem('br_auto', '1'); else sessionStorage.setItem('br_notitle', '1'); } catch (e) {} document.exitPointerLock?.(); location.reload(); };
+$('restartBtn').onclick = () => { try { window.name = 'br_lobby'; } catch (e) {} try { if (!window.__NET_ON) sessionStorage.setItem('br_auto', '1'); else sessionStorage.setItem('br_notitle', '1'); } catch (e) {} document.exitPointerLock?.(); location.reload(); };
 
 (function titleScreen() {
   const ts = document.getElementById('titleScreen'); if (!ts) return;
   let skip = false;
   try { skip = !!sessionStorage.getItem('br_auto') || !!sessionStorage.getItem('br_notitle'); sessionStorage.removeItem('br_notitle'); } catch (_) {}
+  try { const nv = performance.getEntriesByType('navigation')[0]; if ((nv && nv.type === 'reload') || window.name === 'br_lobby') { skip = true; window.name = ''; } } catch (_) {}   // recarregou (voltar ao lobby / fim de partida): não mostra a tela inicial
   if (location.hash === '#lobby') { skip = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} }
   const lb = document.getElementById('lobbyBtn');
   if (lb) lb.addEventListener('click', () => { try { sessionStorage.setItem('br_notitle', '1'); } catch (_) {} });
@@ -15839,7 +15840,7 @@ $('restartBtn').onclick = () => { try { if (!window.__NET_ON) sessionStorage.set
   document.getElementById('tsPlay').addEventListener('click', (e) => { e.stopPropagation(); enter(); });
   document.getElementById('tsOut').addEventListener('click', (e) => { e.stopPropagation(); NET.logout(); });
 })();
-const __toLobby = () => { try { sessionStorage.setItem('br_notitle', '1'); } catch (_) {} try { location.hash = 'lobby'; } catch (_) {} document.exitPointerLock?.(); location.reload(); };
+const __toLobby = () => { try { window.name = 'br_lobby'; } catch (_) {} try { sessionStorage.setItem('br_notitle', '1'); } catch (_) {} try { location.hash = 'lobby'; } catch (_) {} document.exitPointerLock?.(); location.reload(); };
 $('lobbyBtn').onclick = __toLobby;
 $('cgLobby').onclick = () => { if (confirm('Voltar ao lobby? A partida atual será encerrada.')) __toLobby(); };
 try { if (sessionStorage.getItem('br_auto')) { sessionStorage.removeItem('br_auto'); let n = 0; const iv = setInterval(() => { const b = $('startBtn'); if (b && !b.disabled && !$('menu').classList.contains('hidden')) { clearInterval(iv); b.click(); } else if (++n > 150) clearInterval(iv); }, 300); } } catch (e) {}
@@ -17092,5 +17093,10 @@ body.touch.ar-wide{--sl:calc(max(env(safe-area-inset-left,0px),10px)/var(--k,1))
   ['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,tick,true)});
   document.addEventListener('visibilitychange',tick);
 })();
+</script>
+<script>
+// esconde a aba CONTROLES (o conteúdo agora fica dentro de HUD)
+(function(){const f=()=>{document.querySelectorAll('#config .cg-tab').forEach(t=>{const x=(t.textContent||'').trim().toUpperCase();if(x.indexOf('CONTROLES')>=0){if(t.style.display!=='none')t.style.setProperty('display','none','important')};else if(t.style.display==='none')t.style.removeProperty('display');});};
+const c=document.getElementById('config');f();if(c)new MutationObserver(f).observe(c,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});setInterval(f,1500);})();
 </script>
 </body></html>
