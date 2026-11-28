@@ -97,31 +97,34 @@ const SESS_KEY = 'br_sess';
 <meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script id="pcViewport">
 (function(){
   // Resolução virtual: no celular (paisagem) a página é montada como num PC de DESIGN_H px de altura
-  // e o navegador reduz tudo para caber na tela. Assim o layout, os botões e os menus (cofre etc.)
-  // ficam IGUAIS ao PC. Para ajustar o tamanho, mude DESIGN_H (maior = mais parecido com monitor, itens menores).
-  var DESIGN_H = 720;
+  // e o navegador reduz tudo para caber na ÁREA VISÍVEL (já descontando barra do navegador/laterais).
+  // Layout, botões e menus (cofre etc.) ficam iguais ao PC e nada fica cortado.
+  // Ajuste: DESIGN_H menor = itens maiores (mínimo ~540 para manter o layout de PC); maior = itens menores.
+  var DESIGN_H = 540;
   var meta = document.querySelector('meta[name=viewport]');
   if (!meta) return;
   var touch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);
   var off = /[?&]mobileui=1\b/.test(location.search);   // ?mobileui=1 volta ao layout antigo de celular
+  var virt = false, curW = 0, baseH = 0;                  // baseH = altura visível real (px CSS do aparelho) em paisagem
   window.__pageScale = 1;
   function apply(){
-    var sw = screen.width || innerWidth, sh = screen.height || innerHeight;
-    var L = Math.max(sw, sh), S = Math.min(sw, sh);
-    var land = (innerWidth > innerHeight) || (window.orientation === 90 || window.orientation === -90);
-    var c;
-    if (!touch || off || !land || S <= 0) {
-      c = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'; window.__pageScale = 1;
+    var iw = innerWidth, ih = innerHeight, land = iw > ih, c;
+    if (!virt) baseH = land ? ih : iw;                     // medido com a página em escala 1
+    if (document.fullscreenElement || document.webkitFullscreenElement) baseH = Math.max(baseH, Math.min(screen.width, screen.height));
+    if (!touch || off || !land || !baseH) {
+      c = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'; virt = false; curW = 0; window.__pageScale = 1;
     } else {
-      var W = Math.round(DESIGN_H * L / S), sc = Math.floor(L / W * 10000) / 10000;
-      c = 'width=' + W + ',initial-scale=' + sc + ',minimum-scale=' + sc + ',maximum-scale=' + sc + ',user-scalable=no,viewport-fit=cover';
-      window.__pageScale = sc;
+      var W = Math.round(DESIGN_H * iw / ih);              // o formato (largura/altura) da área visível não muda com a escala
+      if (virt && curW && Math.abs(W - curW) / curW < 0.02) W = curW;   // evita laço de resize
+      c = 'width=' + W + ',user-scalable=no,viewport-fit=cover';
+      virt = true; curW = W; window.__pageScale = Math.min(1, baseH / ih);
     }
     if (meta.getAttribute('content') !== c) meta.setAttribute('content', c);
   }
   apply();
-  addEventListener('orientationchange', function(){ setTimeout(apply, 60); setTimeout(apply, 400); });
-  addEventListener('resize', function(){ clearTimeout(apply._t); apply._t = setTimeout(apply, 120); });
+  addEventListener('orientationchange', function(){ virt = false; curW = 0; setTimeout(apply, 80); setTimeout(apply, 450); });
+  addEventListener('resize', function(){ clearTimeout(apply._t); apply._t = setTimeout(apply, 150); });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(apply, 200); });
 })();
 </script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="barTR">
 body #topLeft{left:auto;right:0;top:0;padding:0;gap:0;border:0;border-radius:0 0 0 8px;background:none;box-shadow:0 4px 14px rgba(0,0,0,.35);backdrop-filter:none;overflow:hidden;align-items:stretch}
@@ -17614,7 +17617,7 @@ html body.touch #bottomLeft{bottom:calc(14px + var(--sb)) !important;z-index:5}
   function fit(){
     var vv=window.visualViewport,w=Math.round((vv&&vv.width)||innerWidth),h=Math.round((vv&&vv.height)||innerHeight);
     var L=Math.max(w,h),S=Math.min(w,h);
-    var ps=window.__pageScale||1; var k=Math.min(S/390,L/760); k=Math.max(0.6,Math.min(1.5/ps,k)); k=Math.round(k*100)/100;
+    var ps=window.__pageScale||1; var k=Math.min(S/390,L/760); k=Math.max(0.6,Math.min(ps<1?3:1.5,k)); k=Math.round(k*100)/100;
     window.__uiK=k; root.style.setProperty('--k',k); root.style.setProperty('--vvh',h+'px');
     var gs=Math.max(0.55,Math.min(1,(h-20)/380)); root.style.setProperty('--gs',Math.round(gs*100)/100);
     var ar=L/S, b=document.body; if(!b) return;
