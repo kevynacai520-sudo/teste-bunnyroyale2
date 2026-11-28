@@ -1000,7 +1000,7 @@ html body.touch #bBag{top:calc(42px + var(--st,0px))}
     #scopeRet{position:absolute;left:50%;top:50%;width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%)}
     #scopeMount{position:absolute;left:50%;bottom:calc(50% - var(--r) + 1.6vmin);width:22vmin;height:7vmin;transform:translateX(-50%);
       background:linear-gradient(#202226,#050506);border-radius:50% 50% 0 0/100% 100% 0 0}
-    body.scoped #crosshair{display:none !important}#scopeHousing{width:100vw !important;height:100vh !important;clip-path:none !important;background:#000 !important;-webkit-mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important;mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important}#scopeImg{position:absolute;left:50%;top:50%;height:100vmin;width:auto;transform:translate(-50%,-50%);pointer-events:none;user-select:none}#scopeMount{display:none !important}
+    body.scoped #crosshair{display:none !important}#scopeHousing{width:100vw !important;height:100vh !important;clip-path:none !important;background:#000 !important;-webkit-mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important;mask:radial-gradient(circle at 50% 50%,transparent 36vmin,#000 calc(36vmin + .6px)) !important}#scopeImg{position:absolute;left:50%;top:50%;height:100vmin;width:auto;transform:translate(-50%,-50%);pointer-events:none;user-select:none}#scopeMount{display:none !important}#scopeHousing{display:none !important}#config .cg-tab:nth-child(3){display:none !important}#crosshair{pointer-events:none !important}
   </style>
 
 <div id="titleScreen" role="dialog" aria-label="Bunny Royale">
@@ -12245,7 +12245,7 @@ function miraSvg(m, id) {
 }
 function miraApply() {
   const el = $('crosshair'); if (!el) return;
-  if (!cfgState.mira) { el.classList.remove('mc'); el.style.width = el.style.height = ''; el.innerHTML = ''; return; }   // padrão: círculo branco com ponto (3ª pessoa)
+  if (true) { el.classList.remove('mc'); el.style.width = el.style.height = ''; el.innerHTML = ''; return; }   // padrão: círculo branco com ponto (3ª pessoa)
   const m = miraCur(); el.classList.add('mc');
   el.style.width = el.style.height = Math.round(18 + m.size * 0.55) + 'px';
   el.innerHTML = miraSvg(m, 'g');
@@ -12668,7 +12668,7 @@ setInterval(() => { const ba = $('bAim'); if (ba) ba.classList.toggle('on', !!ai
 
 // ---------- Editar HUD: arrastar e redimensionar cada item (como no outro jogo) ----------
 let editingHud = false;
-const HUD_EDIT = ['topLeft', 'zoneBox', 'minimap', 'feed', 'bottomLeft', 'bottomRight', 'crosshair', 'joy',
+const HUD_EDIT = ['topLeft', 'zoneBox', 'minimap', 'feed', 'bottomLeft', 'bottomRight', 'joy',
   'bFire', 'bAim', 'bJump', 'bHeal', 'bGloo', 'bSprint', 'bCrouch', 'bProne', 'itemTile', 'bBag', 'killEmblem', 'teamHud'];
 const HUD_ZOOMED = ['topLeft', 'zoneBox', 'minimap', 'feed', 'bottomLeft', 'bottomRight'];
 const HUD_KEY = IS_TOUCH ? 'bunny_layout_t' : 'bunny_layout_d';
