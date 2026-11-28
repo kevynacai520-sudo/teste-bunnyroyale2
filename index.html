@@ -977,6 +977,37 @@ html body.touch #bBag{top:calc(42px + var(--st,0px))}
     .pr-bd div b{color:#ffd21e}
     .pr-close{position:absolute;z-index:2;left:0;right:0;bottom:clamp(8px,2vh,16px);text-align:center;font-size:clamp(11px,2.4vh,14px);color:#ecd0d4;opacity:0}
     .pr-close.on{animation:prBlink 1.6s ease-in-out infinite}
+
+    /* ===== Patente: visual neon roxo (paisagem) ===== */
+    #ptResult{background:radial-gradient(ellipse at 50% 45%,rgba(140,50,255,.45),transparent 60%),repeating-linear-gradient(125deg,transparent 0 60px,rgba(160,90,255,.08) 60px 63px,transparent 63px 150px),linear-gradient(160deg,#170530,#0a0218 60%,#040009) !important}
+    #ptResult::before{content:"";position:fixed;inset:clamp(6px,1.5vh,12px);pointer-events:none;border:2px solid rgba(155,92,255,.6);box-shadow:0 0 12px rgba(155,92,255,.8),inset 0 0 40px rgba(155,92,255,.3);clip-path:polygon(0 22px,22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px))}
+    #ptResult .pr-crownL{position:fixed;left:clamp(18px,4vw,60px);top:clamp(10px,2.4vh,22px);width:clamp(40px,10vh,70px);filter:drop-shadow(0 0 10px #b06bff);pointer-events:none}
+    #ptResult .pr-crownL svg,#ptResult .pr-crownT svg{width:100%;height:auto;display:block}
+    #ptResult .pr-panel{width:min(780px,86vw) !important;height:min(86vh,560px) !important;padding:clamp(10px,3vh,24px) clamp(30px,6vw,70px) 0 !important;overflow:visible !important;
+      background:radial-gradient(ellipse at 50% 48%,rgba(190,90,255,.55) 0%,rgba(110,30,220,.35) 30%,transparent 62%),
+      repeating-linear-gradient(135deg,transparent 0 70px,rgba(170,100,255,.07) 70px 74px,transparent 74px 160px),
+      linear-gradient(180deg,rgba(30,8,70,.95),rgba(12,3,32,.97)) !important;
+      border:2px solid #9b5cff !important;box-shadow:0 0 14px rgba(155,92,255,.9),0 0 40px rgba(155,92,255,.4),inset 0 0 40px rgba(155,92,255,.25) !important;
+      clip-path:polygon(0 26px,26px 0,calc(100% - 26px) 0,100% 26px,100% calc(100% - 26px),calc(100% - 26px) 100%,26px 100%,0 calc(100% - 26px))}
+    #ptResult .pr-panel::after{display:none}
+    #ptResult .pr-crownT{position:absolute;left:50%;top:clamp(2px,.6vh,6px);width:clamp(30px,7vh,48px);transform:translateX(-50%);filter:drop-shadow(0 0 8px #b06bff);opacity:.9}
+    #ptResult .pr-t{position:relative;margin-top:clamp(8px,2.4vh,18px);padding-bottom:6px;font:italic 900 clamp(34px,10vh,64px) Impact,'Arial Black',Arial !important;letter-spacing:2px;
+      background:linear-gradient(180deg,#ffffff 0%,#e6ccff 45%,#a46bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(176,107,255,.9));text-shadow:none !important}
+    #ptResult .pr-t::after{content:"";position:absolute;left:-40%;right:-40%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#c9a4ff,#fff,#c9a4ff,transparent);box-shadow:0 0 8px #b06bff}
+    #ptResult .pr-up{color:#ffe14a}
+    #ptResult .pr-b::before{width:60%;background:radial-gradient(circle,rgba(200,110,255,.85),rgba(140,50,255,.35) 40%,rgba(140,50,255,0) 70%) !important}
+    #ptResult .pr-b svg{max-height:min(34vh,240px) !important;filter:drop-shadow(0 0 16px rgba(190,100,255,.8)) drop-shadow(0 6px 10px rgba(0,0,0,.6)) !important}
+    #ptResult .pr-ring{border-color:#e6ccff}
+    #ptResult .pr-sc{font-size:clamp(15px,4.2vh,26px) !important}
+    #ptResult .pr-sc>span:first-child{font-style:italic;font-weight:700;color:#e6d6ff;letter-spacing:.5px;display:flex;align-items:center}
+    #ptResult .pr-sc>span:first-child::before{width:1.6em;height:1.6em;margin-right:12px;background:radial-gradient(circle at 40% 35%,#ffe680,#ffb300 60%,#c98200);box-shadow:0 0 0 2px #ffe08a,0 0 10px rgba(255,190,40,.6)}
+    #ptResult .pr-sc b{color:#fff;font-weight:500}
+    #ptResult .pr-gain{color:#ffd21e !important;font-weight:900 !important}
+    #ptResult .pr-bar{height:clamp(12px,3.2vh,20px) !important;margin-top:10px !important;background:#0a0218 !important;border:2px solid #7b3df0;box-shadow:0 0 8px rgba(155,92,255,.7);border-radius:3px}
+    #ptResult .pr-bar i{background:linear-gradient(180deg,#e2c4ff 0%,#b27bff 45%,#8a45ff 100%) !important;box-shadow:0 0 10px rgba(190,120,255,.9)}
+    #ptResult .pr-bd{font-size:clamp(13px,3.6vh,22px) !important;margin-top:clamp(6px,1.6vh,12px) !important;color:#ece2ff}
+    #ptResult .pr-bd b{color:#ffd21e;font-weight:700}
+    #ptResult .pr-close{color:#c9a4ff !important;bottom:clamp(4px,1.2vh,10px) !important}
     @keyframes prIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
     @keyframes prDrop{from{opacity:0;transform:translateY(-60px) scale(1.4)}to{opacity:1;transform:none}}
     @keyframes prPop{0%{transform:scale(.4) rotate(-6deg);opacity:.3}60%{transform:scale(1.18) rotate(2deg);opacity:1}100%{transform:none}}
@@ -1581,7 +1612,9 @@ html body.touch #bBag{top:calc(42px + var(--st,0px))}
   </div>
 
   <div id="ptResult" role="dialog" aria-label="Resultado da patente">
+    <div class="pr-crownL"><svg viewBox="0 0 48 36"><path d="M4 30 2 8l12 10L24 2l10 16L46 8l-2 22z" fill="rgba(150,80,255,.35)" stroke="#e6ccff" stroke-width="3" stroke-linejoin="round"/><path d="M6 33h36" stroke="#e6ccff" stroke-width="3"/></svg></div>
     <div class="pr-panel" id="prPanel">
+      <div class="pr-crownT"><svg viewBox="0 0 48 36"><path d="M4 30 2 8l12 10L24 2l10 16L46 8l-2 22z" fill="rgba(150,80,255,.35)" stroke="#e6ccff" stroke-width="3" stroke-linejoin="round"/><path d="M6 33h36" stroke="#e6ccff" stroke-width="3"/></svg></div>
       <div class="pr-t" id="prTitle">BRONZE I</div>
       <div class="pr-up" id="prUp">SUBIU DE PATENTE!</div>
       <div class="pr-b" id="prBadge"></div>
@@ -13711,7 +13744,7 @@ function squadTick(dt) {
     squadTick._k = key; squadClear();
     let box = document.getElementById('squadTags');
     if (!box) { box = document.createElement('div'); box.id = 'squadTags'; box.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:3'; $('menu').appendChild(box); }
-    const X = [-1.45, 1.45, -2.8];   // à esquerda e à direita de você (a câmera olha de frente)
+    const X = [-1.35, 1.35, 2.7];   // à esquerda e à direita de você (a câmera olha de frente)
     for (let i = 0; i < n; i++) {
       const f = lobbySquad[i], m = { x: X[i], f, ch: null, tag: document.createElement('div') };
       if (f) { try { m.ch = createCharacter(); m.ch.root.position.set(m.x, -0.15, 0.35); m.ch.root.rotation.y = Math.PI + (m.x > 0 ? -0.25 : 0.25); scene.add(m.ch.root); } catch (err) { m.ch = null; console.warn('colega', err); } }
@@ -16011,11 +16044,41 @@ const NET = (() => {
 .hb-chip.y{background:rgba(255,207,46,.22);color:#ffe27a}
 .hb-chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:6px 0}
 .hb-chk input{width:18px;height:18px;accent-color:#ffcf2e}
-#brPop{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100003;display:flex;flex-direction:column;gap:8px;width:min(420px,94vw);pointer-events:none;font-family:system-ui,sans-serif}
+#brPop{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100003;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(640px,96vw);pointer-events:none;font-family:system-ui,sans-serif}
 #brPop .pp{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(10,16,38,.95);border:1px solid rgba(255,207,46,.55);box-shadow:0 8px 28px rgba(0,0,0,.5);color:#fff;font-size:13px;font-weight:700;animation:brPop .25s ease-out}
 #brPop .pp i{font-style:normal;font-size:26px}
 #brPop .pp span{flex:1;line-height:1.3}
 #brPop .pp.t{border-color:rgba(255,255,255,.25);justify-content:center;text-align:center}
+#brPop .pp:not(.iv){width:min(420px,94vw);box-sizing:border-box}
+#brPop .pp.iv{position:relative;box-sizing:border-box;width:min(640px,96vw);align-self:center;gap:clamp(8px,2vw,16px);padding:clamp(8px,1.8vh,12px) clamp(12px,2.4vw,20px);border-radius:0;overflow:hidden;
+background:radial-gradient(ellipse at 15% 50%,rgba(150,70,255,.35),transparent 55%),repeating-linear-gradient(125deg,transparent 0 40px,rgba(160,90,255,.08) 40px 42px,transparent 42px 90px),linear-gradient(180deg,#14052e,#06010f);
+border:2px solid #9b5cff;box-shadow:0 0 12px rgba(155,92,255,.9),0 0 30px rgba(155,92,255,.4),inset 0 0 24px rgba(155,92,255,.25);font-family:Arial,Helvetica,sans-serif;
+clip-path:polygon(0 14px,14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px));animation:ivIn .35s cubic-bezier(.2,1.3,.4,1)}
+#brPop .pp.iv.out{animation:ivOut .25s ease-in forwards}
+@keyframes ivIn{from{opacity:0;transform:translateY(-24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ivOut{to{opacity:0;transform:translateY(-16px) scale(.96)}}
+#brPop .iv-av{flex:none;width:clamp(46px,11vh,64px);height:clamp(46px,11vh,64px);display:grid;place-items:center;border:3px solid #ffc21a;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#ffcc3a,#d99400);box-shadow:0 0 10px rgba(255,190,40,.6)}
+#brPop .iv-av svg{width:100%;height:100%}#brPop .iv-em{font-size:clamp(26px,6vh,38px);line-height:1}
+#brPop .iv-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#brPop .iv-nm{display:flex;align-items:center;gap:8px;min-width:0}
+#brPop .iv-nm b{font:italic 900 clamp(16px,3.8vh,24px) Arial;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brPop .iv-nm em{flex:none;font:italic 900 clamp(10px,2.2vh,13px) Arial;color:#2a1a00;background:linear-gradient(180deg,#ffe066,#e5a800);padding:2px 6px;border-radius:3px;box-shadow:0 0 0 1px #7a5600}
+#brPop .iv-tx{display:flex;align-items:center;gap:8px}
+#brPop .iv-tx svg{flex:none;width:clamp(36px,8vh,52px);height:auto;filter:drop-shadow(0 0 6px rgba(190,120,255,.8))}
+#brPop .iv-tx span{display:flex;flex-direction:column;line-height:1.05}
+#brPop .iv-tx small{font:italic 700 clamp(11px,2.4vh,14px) Arial;color:#fff}
+#brPop .iv-tx strong{font:italic 900 clamp(15px,3.4vh,22px) Arial;background:linear-gradient(180deg,#fff,#c9a4ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(176,107,255,.9));border-bottom:2px solid rgba(201,164,255,.7);padding-bottom:1px;align-self:flex-start}
+#brPop .iv-bt{flex:none;display:flex;gap:clamp(6px,1.4vw,12px)}
+#brPop .iv-bt button{display:flex;align-items:center;gap:8px;padding:clamp(8px,1.8vh,12px) clamp(12px,2.2vw,22px);font:italic 900 clamp(12px,2.8vh,17px) Arial;letter-spacing:.5px;color:#fff;cursor:pointer;border:2px solid;
+clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);touch-action:manipulation}
+#brPop .iv-bt svg{width:1.3em;height:1.3em}
+#brPop .iv-ok{border-color:#b98aff !important;background:linear-gradient(180deg,#3a1290,#1c0650);box-shadow:inset 0 0 14px rgba(170,110,255,.6),0 0 10px rgba(155,92,255,.8)}
+#brPop .iv-no{border-color:#8e86a8 !important;background:linear-gradient(180deg,#2a2440,#141024);box-shadow:inset 0 0 10px rgba(255,255,255,.08)}
+#brPop .iv-bt button:active{transform:scale(.95)}
+#brPop .iv-tm{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#8a45ff,#e6ccff);transform-origin:left;animation:ivTm linear forwards}
+@keyframes ivTm{to{transform:scaleX(0)}}
+@media (max-width:560px){#brPop .pp.iv{flex-wrap:wrap}#brPop .iv-bt{width:100%}#brPop .iv-bt button{flex:1;justify-content:center}}
+
 @keyframes brPop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 #brQueue{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100002;width:min(440px,94vw);padding:14px 16px;border-radius:14px;background:rgba(8,14,34,.96);border:1px solid rgba(255,207,46,.6);box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;font-family:system-ui,sans-serif;display:none}
 #brQueue.on{display:block}
@@ -16056,6 +16119,29 @@ body.brGate #titleScreen{visibility:hidden}
   function toast(msg) {
     const d = mk('div', { class: 'pp t' }, esc(msg)); popHost().appendChild(d);
     setTimeout(() => d.remove(), 2600);
+  }
+  const myLv = () => { try { return 1 + Math.floor((msLoad().exp || 0) / 500); } catch (_) { return 1; } };
+  // cartão de convite neon (amizade · grupo · sala)
+  const IV_IC = {
+    friend: '<svg viewBox="0 0 64 40"><path d="M2 14l12-8 10 4 8-3 10 3 12-4 8 8-8 10-6 2-12 9c-2 1.5-4 1-5-.5-2 1-4 .5-5-1-2 .5-4-.5-4.5-2.5-2 0-3.5-1.5-3.5-3.5L8 24z" fill="url(#ivG)"/><path d="M24 10l-8 8c-1.5 2 0 4.5 2.5 3.5L28 15l10 9M30 30l4 3M26 27l4 3.5M22 24l4 3" fill="none" stroke="#2a0a5a" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="ivG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d8ff"/><stop offset="1" stop-color="#a45cff"/></linearGradient></defs></svg>',
+    party: '<svg viewBox="0 0 64 40" fill="#c9a4ff"><circle cx="32" cy="11" r="7"/><path d="M18 38c1-9 6-14 14-14s13 5 14 14z"/><circle cx="14" cy="15" r="5" opacity=".75"/><path d="M2 36c.6-6 4-10 10-10 2 0 3.6.4 5 1.3-2.6 2.6-4.2 5.6-4.8 8.7z" opacity=".75"/><circle cx="50" cy="15" r="5" opacity=".75"/><path d="M62 36c-.6-6-4-10-10-10-2 0-3.6.4-5 1.3 2.6 2.6 4.2 5.6 4.8 8.7z" opacity=".75"/></svg>',
+    room: '<svg viewBox="0 0 64 40" fill="none" stroke="#c9a4ff" stroke-width="3" stroke-linejoin="round"><path d="M14 38V6h26v32"/><path d="M40 6l10 4v28l-10-2" fill="rgba(201,164,255,.35)"/><circle cx="44" cy="22" r="1.8" fill="#fff" stroke="none"/><path d="M6 38h52"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="#d9c2ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L20 7"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="#c8bfdc" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    user: '<svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="8" fill="#3a3a44"/><path d="M5 40c1-10 7-15 15-15s14 5 15 15z" fill="#3a3a44"/></svg>',
+  };
+  function inviteCard(o) {
+    const txt = o.kind === 'friend' ? ['quer ser seu', 'amigo'] : o.kind === 'party' ? ['chamou você para o', 'grupo'] : ['chamou você para a', 'sala ' + (o.rid || '')];
+    const av = o.av && !/^[\w-]{1,3}$/.test(o.av) ? `<span class="iv-em">${esc(o.av)}</span>` : IV_IC.user;
+    const d = mk('div', { class: 'pp iv' }, `<div class="iv-av">${av}</div><div class="iv-mid"><div class="iv-nm"><b></b><em>NV.${Math.max(1, +o.lv || 1)}</em></div><div class="iv-tx">${IV_IC[o.kind] || IV_IC.friend}<span><small>${txt[0]}</small><strong>${esc(txt[1])}</strong></span></div></div><div class="iv-bt"><button class="iv-ok">${IV_IC.check}<span>${o.okLabel || 'ACEITAR'}</span></button><button class="iv-no">${IV_IC.x}<span>${o.noLabel || 'IGNORAR'}</span></button></div><i class="iv-tm"></i>`);
+    d.querySelector('.iv-nm b').textContent = String(o.name || 'Jogador').slice(0, 16);
+    const ttl = o.ttl || 45000; d.querySelector('.iv-tm').style.animationDuration = ttl + 'ms';
+    let done = false; const kill = () => { if (done) return; done = true; d.classList.add('out'); setTimeout(() => d.remove(), 250); };
+    const wire = (sel, fn) => d.querySelector(sel).addEventListener('click', (e) => { e.stopPropagation(); kill(); try { fn && fn(); } catch (err) { console.warn(err); } });
+    wire('.iv-ok', o.accept); wire('.iv-no', o.decline);
+    popHost().appendChild(d); setTimeout(() => { if (!done) { kill(); try { o.timeout && o.timeout(); } catch (_) {} } }, ttl);
+    try { SFX.play && SFX.play('switch', 0.5, 1.2); } catch (_) {}
+    return kill;
   }
   function popCard(ico, text, buttons, ttl) {
     const d = mk('div', { class: 'pp' }, `<i>${ico}</i><span>${text}</span>`);
@@ -16191,7 +16277,7 @@ ${tab === 'up' ? `<div class="brF"><label>CONFIRMAR SENHA</label><input id="auP2
     subs.push(fb.on('friends/' + N.me, (v) => { N.friends = v || {}; syncPres(); softRender(); }));
     subs.push(fb.on('friendReqs/' + N.me, (v) => {
       const old = N.reqs; N.reqs = v || {};
-      for (const k in N.reqs) if (!old[k] && N._reqSeen) popCard('🤝', `<b>${esc(N.reqs[k].n)}</b> quer ser seu amigo`, [['ACEITAR', '', () => acceptReq(k)], ['IGNORAR', 'sec', () => declineReq(k)]]);
+      for (const k in N.reqs) if (!old[k] && N._reqSeen) inviteCard({ kind: 'friend', name: N.reqs[k].n, av: N.reqs[k].av, lv: N.reqs[k].lv, accept: () => acceptReq(k), decline: () => declineReq(k) });
       N._reqSeen = true; softRender(); badge();
     }));
     subs.push(fb.onChild('invites/' + N.me, { added: onInvite }));
@@ -16214,7 +16300,7 @@ ${tab === 'up' ? `<div class="brF"><label>CONFIRMAR SENHA</label><input id="auP2
     if (!uid) return toast('Jogador não encontrado');
     if (N.friends[uid]) return toast('Vocês já são amigos');
     if (N.reqs[uid]) return acceptReq(uid);
-    await N.fb.set('friendReqs/' + uid + '/' + N.me, { n: N.nick, av: N.av, t: N.fb.TS });
+    await N.fb.set('friendReqs/' + uid + '/' + N.me, { n: N.nick, av: N.av, lv: myLv(), t: N.fb.TS });
     toast('Pedido enviado!');
   }
   async function acceptReq(uid) {
@@ -16238,12 +16324,12 @@ ${tab === 'up' ? `<div class="brF"><label>CONFIRMAR SENHA</label><input id="auP2
     const drop = () => N.fb.remove('invites/' + N.me + '/' + key).catch(() => {});
     if (age > 120000) { drop(); return; }
     const who = `<b>${esc(inv.n)}</b>`;
-    if (inv.k === 'party') popCard(inv.av || '🐰', `${who} chamou você para o grupo`, [['ENTRAR', '', () => { drop(); joinParty(inv.pid); }], ['RECUSAR', 'sec', drop]], 60000);
-    else if (inv.k === 'room') popCard(inv.av || '🐰', `${who} chamou você para a sala <b>${esc(inv.rid)}</b>`, [['ENTRAR', '', () => { drop(); joinRoom(inv.rid, false, null, true); }], ['RECUSAR', 'sec', drop]], 60000);
+    if (inv.k === 'party') inviteCard({ kind: 'party', name: inv.n, av: inv.av, lv: inv.lv, okLabel: 'ENTRAR', noLabel: 'RECUSAR', ttl: 60000, accept: () => { drop(); joinParty(inv.pid); }, decline: drop, timeout: drop });
+    else if (inv.k === 'room') inviteCard({ kind: 'room', rid: inv.rid, name: inv.n, av: inv.av, lv: inv.lv, okLabel: 'ENTRAR', noLabel: 'RECUSAR', ttl: 60000, accept: () => { drop(); joinRoom(inv.rid, false, null, true); }, decline: drop, timeout: drop });
     else drop();
   }
   async function sendInvite(uid, kind) {
-    const base = { from: N.me, n: N.nick, av: N.av, t: N.fb.TS };
+    const base = { from: N.me, n: N.nick, av: N.av, lv: myLv(), t: N.fb.TS };
     if (kind === 'party') { const pid = await ensureParty(); await N.fb.push('invites/' + uid, { ...base, k: 'party', pid }); }
     else { if (!N.rid) return toast('Entre em uma sala primeiro'); await N.fb.push('invites/' + uid, { ...base, k: 'room', rid: N.rid }); }
     toast('Convite enviado!');
@@ -16919,7 +17005,26 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
   document.head.appendChild(rrCss);
 
   // ---------------------------------------------------------------- integração com o lobby
+  // amigos que aceitaram o convite de grupo aparecem ao seu lado no lobby 3D (ate 4 jogadores no total)
+  function partySquadSync() {
+    safe(() => {
+      const mem = N.pid && N.party ? partyMembers().filter((m) => m.uid !== N.me).slice(0, 3) : [];
+      if (!mem.length) {
+        for (let i = lobbySquad.length - 1; i >= 0; i--) if (lobbySquad[i].party) lobbySquad.splice(i, 1);
+        return;
+      }
+      lobbySquad.length = 0;
+      mem.forEach((m) => lobbySquad.push({ id: 'p_' + m.uid, name: m.n || 'Amigo', av: m.av || '\uD83D\uDC30', ready: true, t: 0, party: true }));
+      const need = mem.length + 1 <= 2 ? 2 : 4;   // duo = 2 vagas, 3-4 jogadores = squad
+      if (teamSize < need) {
+        teamSize = need;
+        try { localStorage.setItem('br_team', String(teamSize)); } catch (_) {}
+        document.querySelectorAll('#teamPanel .tp-t').forEach((el) => el.classList.toggle('on', +el.dataset.n === teamSize));
+      }
+    });
+  }
   function slotsRender() {
+    partySquadSync();
     safe(() => {
       const host = document.querySelector('.ls-friends'); if (!host || !N.loggedIn) return;
       const mem = partyMembers().filter((m) => m.uid !== N.me);
@@ -17050,13 +17155,14 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     const base = 'matches/' + m.mid, fb = N.fb;
     m.unsubs.push(fb.onChild(base + '/p', {
       added: (uid, v) => pkt(uid, v), changed: (uid, v) => pkt(uid, v),
-      removed: (uid) => { const e = m.remotes.get(uid); if (e && e.alive && !m.stop) kill(e, null, 'saiu da partida'); },
+      removed: (uid) => { const e = m.remotes.get(uid); if (e && e.alive && !m.stop) e.netDrop = performance.now(); },   // queda rápida de conexão: espera voltar antes de dar como morto
     }));
     for (const uid of m.remotes.keys()) m.unsubs.push(fb.onChild(base + '/ev/' + uid, { added: (k, v) => onEv(v) }));
     m.unsubs.push(fb.onChild(base + '/hit/' + N.me, { added: (k, v) => onHit(k, v) }));
     m.cancel = [fb.onDisconnectRemove(base + '/p/' + N.me), fb.onDisconnectRemove(base + '/ev/' + N.me), fb.onDisconnectRemove(base + '/hit/' + N.me)];
   }
-  function pkt(uid, v) { const e = N.m && N.m.remotes.get(uid); if (!e || !v) return; e._net = v; e.lastPkt = performance.now(); }
+  function pkt(uid, v) { const e = N.m && N.m.remotes.get(uid); if (!e || !v) return; e._net = v; e.lastPkt = performance.now(); e.netDrop = 0;
+    if (v.l === 0 && e.alive && N.m && !N.m.stop) setTimeout(() => { if (e.alive && e._net && e._net.l === 0) kill(e, null, null); }, 2500); }   // ele mesmo diz que morreu (caso o evento de morte se perca)
   function onEv(v) {
     const m = N.m; if (!m || !v) return;
     const e = m.remotes.get(v.u); if (!e) return;
@@ -17084,11 +17190,27 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     if (!player || !player.alive || !matchRunning || matchOver) return;
     damage(player, +v.d || 0, m.remotes.get(v.f) || null);
   }
+  // skin do amigo: troca o modelo do jogador remoto pela skin que ele está usando
+  function netSkin(e, sk) {
+    if (!['mika', 'adam', 'inosuke', 'ghost'].includes(sk)) { e.netSkin = sk; return; }
+    const ready = sk === 'ghost' || (sk === 'mika' && typeof mikaSrc !== 'undefined' && mikaSrc) || (sk === 'adam' && typeof adamSrc !== 'undefined' && adamSrc) || (sk === 'inosuke' && typeof inoSource !== 'undefined' && inoSource);
+    if (!ready) return;   // modelo ainda carregando: tenta de novo no próximo pacote
+    e.netSkin = sk;
+    const keep = playerSkin, keepT = playerTint; let ch = null;
+    try { playerSkin = sk; playerTint = null; ch = makeSkinChar(); } catch (err) { console.warn('skin remota falhou', err); } finally { playerSkin = keep; playerTint = keepT; }
+    if (!ch) return;
+    const old = e.ch;
+    ch.root.visible = old.root.visible; ch.root.position.copy(old.root.position); ch.root.rotation.copy(old.root.rotation);
+    scene.add(ch.root); scene.remove(old.root);
+    e.ch = ch;
+  }
   N.stepRemote = (e, dt) => {
     const m = N.m, t = e._net;
     if (!e.alive) { e.speedNow = 0; return; }
     if (!t) { if (m && performance.now() - m.t0 > 60000) kill(e, null, 'não entrou na partida'); return; }
-    if (performance.now() - e.lastPkt > 15000) { kill(e, null, 'perdeu a conexão'); return; }
+    const gap = performance.now() - e.lastPkt;
+    if ((e.netDrop && performance.now() - e.netDrop > 45000) || gap > 90000) { kill(e, null, 'perdeu a conexão'); return; }
+    if (gap > 4000) { e.speedNow = 0; return; }   // sem pacotes (app em segundo plano/internet oscilando): fica parado esperando, não morre
     const k = 1 - Math.exp(-dt * 16), dx = t.x - e.x, dz = t.z - e.z;
     if (!e._first || Math.hypot(dx, dz) > 25) { e.x = t.x; e.z = t.z; e.y = t.y; e._first = true; }
     else { e.x += dx * k; e.z += dz * k; e.y += (t.y - e.y) * k; }
@@ -17097,6 +17219,7 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     e.chute = !!t.c; e.aiming = !!t.a; e.onGround = !!t.g; e.sprinting = !!t.sp; e.swimming = !!t.sw;
     e.speedNow = t.v || 0; e.vy = t.vy || 0; e.hp = t.h;
     if (t.w) { const s = e.inv.slots[0]; if (!s || s.type !== t.w) e.inv.slots[0] = { type: t.w, mag: 30 }; e.inv.active = 0; } else { e.inv.slots[0] = null; e.inv.active = 0; }
+    if (t.sk && t.sk !== e.netSkin) netSkin(e, t.sk);
     if (e.state !== 'plane') e.ch.root.visible = true;
     e.recoil = Math.max(0, (e.recoil || 0) - dt * 7);
   };
@@ -17106,7 +17229,7 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     const p = player, fb = N.fb, base = 'matches/' + m.mid;
     const s = p.inv.slots[p.inv.active];
     const pk = { x: r2(p.x), y: r2(p.y), z: r2(p.z), r: r3(p.yaw || 0), s: p.state === 'plane' ? 0 : p.state === 'drop' ? 1 : 2, k: p.stance === 'prone' ? 2 : p.stance === 'crouch' ? 1 : 0,
-      c: p.chute ? 1 : 0, a: p.aiming ? 1 : 0, g: p.onGround ? 1 : 0, sp: p.sprinting ? 1 : 0, sw: p.swimming ? 1 : 0, v: r1(p.speedNow || 0), vy: r1(p.vy || 0), w: s ? s.type : '', h: Math.round(p.hp), l: p.alive ? 1 : 0 };
+      c: p.chute ? 1 : 0, a: p.aiming ? 1 : 0, g: p.onGround ? 1 : 0, sp: p.sprinting ? 1 : 0, sw: p.swimming ? 1 : 0, v: r1(p.speedNow || 0), vy: r1(p.vy || 0), w: s ? s.type : '', h: Math.round(p.hp), l: p.alive ? 1 : 0, sk: (typeof playerSkin === 'string' ? playerSkin : '') };
     const js = JSON.stringify(pk), t = performance.now();
     if (js !== m.last || t - m.lastT > 1000) { m.last = js; m.lastT = t; fb.set(base + '/p/' + N.me, pk).catch(() => {}); }
     for (const uid in N.hitAcc) { const d = N.hitAcc[uid]; if (d > 0) fb.push(base + '/hit/' + uid, { f: N.me, d: Math.round(d) }).catch(() => {}); }
