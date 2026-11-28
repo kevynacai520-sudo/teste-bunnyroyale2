@@ -7577,10 +7577,12 @@ function animate(e, dt) {
   if (ch.vest) ch.vest.visible = false;   // colete continua protegendo, só não aparece no corpo
   // faca só na mão com os pés no chão (nada de faca no paraquedas/tirolesa/carro ou fazendo curativo)
   ch.knife.visible = false && e.alive && !e.inv.slots[e.inv.active] && e.state === 'ground' && !e.zipRide && !(e === player && driving) && !(e._hold && e._hold.bw > 0.3);
+  if (e._car && e.alive) { ch.root.visible = false; if (e.blob) e.blob.visible = false; }   // no carro: corpo invisível
   if (e.sprite) {
     const _ally = !!(player && e !== player && e.team === 0 && player.team === 0);   // inimigo: nick nunca aparece
     e.sprite.visible = _ally && e.alive && e.state !== 'plane' && !hideSelf;   // aliado: nick sempre visivel, sem limite de distancia
-    e.sprite.position.set(e.x, e.y + 2.15, e.z);
+    if (e._car) e.sprite.position.set(e._car.x, e._car.y + 2.4 + (e._carSeat || 0) * 0.45, e._car.z);   // nick preso em cima do carro
+    else e.sprite.position.set(e.x, e.y + 2.15, e.z);
     if (_ally) {   // aliado: nick legivel de qualquer distancia (cresce com a distancia, sem neblina, visivel mesmo atras de paredes)
       const m = e.sprite.material; if (m.fog !== false || m.depthTest) { m.fog = false; m.depthTest = false; m.needsUpdate = true; }
       const d = Math.hypot(e.x - camera.position.x, e.y - camera.position.y, e.z - camera.position.z), k = Math.max(1, d / 16);
@@ -8652,6 +8654,12 @@ function playerShot(e, d) {
       const hit = W.rayCylinder(o, { x: dir[0], y: dir[1], z: dir[2] }, t.x, t.z, 0.38, t.y, t.y + heightOf(t), maxT);
       if (hit !== null && (best === null || hit < best.t)) best = { t: hit, target: t };
     }
+    for (const c of cars) {   // tiro no carro de um inimigo acerta quem está dentro (motorista primeiro)
+      if (!c.who || c === driving) continue;
+      const occ = c.who.find((w) => w && w.alive && w !== e && !isAlly(e, w)); if (!occ) continue;
+      const hit = W.rayCylinder(o, { x: dir[0], y: dir[1], z: dir[2] }, c.x, c.z, 1.5, c.y, c.y + 1.7, maxT);
+      if (hit !== null && (best === null || hit < best.t)) best = { t: hit, target: occ, car: true };
+    }
     if (!best && wallT !== null) { const gh = glooRay(o, { x: dir[0], y: dir[1], z: dir[2] }, maxT + 1e-3); if (gh) { glooDamage(gh.g, def.dmg * (def.pellets > 1 ? 0.6 : 1)); anyHit = anyHit || false; } }
     const endLen = best ? best.t : maxT;
     // o rastro sai da ponta da arma (direita e um pouco abaixo da mira); o acerto continua saindo dos olhos
@@ -8665,7 +8673,7 @@ function playerShot(e, d) {
       anyHit = true;
       const falloff = 1 - 0.35 * (best.t / def.range);
       const tg = best.target, hy = o.y + dir[1] * best.t;
-      const head = hy > tg.y + heightOf(tg) * 0.8;   // topo do corpo = cabeça
+      const head = !best.car && hy > tg.y + heightOf(tg) * 0.8;   // topo do corpo = cabeça
       const dmg = def.dmg * falloff * (def.pellets > 1 ? 0.6 : 1) * (head ? 2 : 1);   // tiro na cabeça: dano dobrado em qualquer arma
       const d = dealt.get(tg) || { dmg: 0, head: false, top: tg.y + heightOf(tg) };
       d.dmg += dmg; d.head = d.head || head; dealt.set(tg, d);
@@ -9275,7 +9283,7 @@ function enterCar(c) {
   setAutoRun(false);
   Object.assign(player, { x: c.x, z: c.z, y: c.y, yaw: c.yaw, vy: 0, onGround: true, stance: 'stand', sprinting: false, aiming: false, reloadT: 0 });
   yaw = c.yaw; pitch = -0.2; carCamYaw = yaw; carCamPitch = pitch; carLookIdle = 0;
-  c.seatM[seat].visible = true;
+  c.seatM[seat].visible = false;   // dentro do carro ninguém aparece
   try { carHudInit(); } catch (err) { console.warn('velocímetro falhou', err); }
   document.body.classList.add('driving');
   document.body.classList.remove('aimdot', 'nearCar');
@@ -9569,6 +9577,7 @@ function updateWindSound() {
 }
 function carNetSync(dt) {
   for (const c of cars) c.who = [null, null, null, null];
+  for (const e of entities) e._car = null;
   if (driving) driving.who[drivingSeat] = player;
   if (NET.active && NET.m) {
     for (const e of entities) {
@@ -9594,7 +9603,7 @@ function carNetSync(dt) {
   }
   for (const c of cars) {
     c.occupied = !!c.who[0];
-    for (let k = 0; k < 4; k++) c.seatM[k].visible = !!c.who[k];
+    for (let k = 0; k < 4; k++) { c.seatM[k].visible = false; const w = c.who[k]; if (w) { w._car = c; w._carSeat = k; } }   // dentro do carro: invisível para todos
     const d = c.who[0];
     if (d && d !== player) {   // dirigido por um jogador remoto: segue a posição dele
       if (!c._rem) { c._rem = true; setCarObs(c, false); }
@@ -9897,6 +9906,11 @@ function cameraDir() {
 
 function updateCamera() {
   const e = (specEnt && player && !player.alive && specEnt.alive) ? specEnt : player;
+  if (e !== player) {   // espectador: a câmera segue a mira de quem está sendo assistido (o mouse/toque não move)
+    const t = e._net || {}, ty = typeof t.cy === 'number' ? t.cy : (e.yaw || 0), tp = typeof t.cp === 'number' ? t.cp : -0.12;
+    const k = 1 - Math.exp(-0.016 * 18);
+    yaw += angleDiff(yaw, ty) * k; pitch += (tp - pitch) * k;
+  }
   if (e.state === 'plane') {
     // Dentro do avião: a câmera orbita o avião e o mouse move a visão
     const p = planePos();
@@ -18143,7 +18157,7 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     m.acc += dt; if (m.acc < 0.05) return; const tickDt = m.acc; m.acc = 0;
     const p = player, fb = N.fb, base = 'matches/' + m.mid;
     const s = p.inv.slots[p.inv.active];
-    const pk = { x: r2(p.x), y: r2(p.y), z: r2(p.z), r: r3(p.yaw || 0), s: p.state === 'plane' ? 0 : p.state === 'drop' ? 1 : 2, k: p.stance === 'prone' ? 2 : p.stance === 'crouch' ? 1 : 0,
+    const pk = { cy: r3(yaw || 0), cp: r3(pitch || 0), x: r2(p.x), y: r2(p.y), z: r2(p.z), r: r3(p.yaw || 0), s: p.state === 'plane' ? 0 : p.state === 'drop' ? 1 : 2, k: p.stance === 'prone' ? 2 : p.stance === 'crouch' ? 1 : 0,
       c: p.chute ? 1 : 0, a: p.aiming ? 1 : 0, g: p.onGround ? 1 : 0, sp: p.sprinting ? 1 : 0, sw: p.swimming ? 1 : 0, v: r1(p.speedNow || 0), vy: r1(p.vy || 0), w: s ? s.type : '', h: Math.round(p.hp), l: p.alive ? 1 : 0, cr: driving ? cars.indexOf(driving) + 1 : 0, cs: drivingSeat, cv: driving ? r1(driving.v || 0) : 0, cst: driving ? r2(driving.steer || 0) : 0, sk: (typeof playerSkin === 'string' ? playerSkin : '') };
     const js = JSON.stringify(pk), t = performance.now();
     if (js !== m.last || t - m.lastT > 500) { m.last = js; m.lastT = t; fb.set(base + '/p/' + N.me, pk).catch(() => {}); }
