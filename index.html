@@ -8444,8 +8444,63 @@ function kill(e, killer, reason) {
   pushFeed(text, e.isPlayer ? '#ff6b6b' : '#ffffff');
   if (gladOn() && GLAD.rd) { gladRoundEnd(e); return; }
   const alive = aliveCount(), teams = aliveTeams();
-  if (e.isPlayer) endMatch(false, (teamSize > 1 ? teams : alive) + 1);
-  else if (player.alive && (teamSize > 1 ? teams === 1 : alive === 1)) endMatch(true, 1);
+  if (e.isPlayer) {
+    specRank = (teamSize > 1 ? teams : alive) + 1;
+    if (!matchOver && (teamSize > 1 && specPick() || specKiller(killer))) return;   // aliado vivo, ou quem me matou (jogador real)
+    endMatch(false, specRank); return;
+  }
+  if (!player.alive && specEnt) {   // estou assistindo alguém
+    const allyWatch = specEnt.team === player.team;
+    if (allyWatch) {
+      if (teams === 1 && e !== specEnt && specEnt.alive) { specStop(); endMatch(true, 1); return; }
+      if (e === specEnt && !specPick()) { if (!specKiller(killer)) { specStop(); endMatch(false, teams + 1); } }
+      return;
+    }
+    if (e === specEnt && !specKiller(killer)) { specStop(); endMatch(false, specRank); }
+    return;
+  }
+  if (player.alive && (teamSize > 1 ? teams === 1 : alive === 1)) endMatch(true, 1);
+}
+// ---------- Espectador: ao morrer em grupo, a câmera segue um aliado vivo (prioriza amigos reais) ----------
+let specEnt = null, specRank = 0;
+function specKiller(k) {   // assiste quem te matou, se for um jogador real ainda vivo
+  if (!k || !k.remote || !k.alive || !player || k.team === player.team) return false;
+  const prev = specEnt; specEnt = k;
+  if (k !== prev) pushFeed('Assistindo ' + k.name, '#ffb86b');
+  specHud(); return true;
+}
+function specLeave() {   // botão VOLTAR AO LOBBY durante o modo espectador
+  const r = specRank || 2; specStop();
+  try { endMatch(false, r); } catch (_) {}
+  setTimeout(() => { try { softToLobby(); } catch (err) { location.reload(); } }, 50);
+}
+function specPick() {
+  if (!player) return false;
+  const al = entities.filter((x) => x !== player && x.alive && x.team === player.team);
+  if (!al.length) { specEnt = null; specHud(); return false; }
+  al.sort((a, b) => (b.remote ? 1 : 0) - (a.remote ? 1 : 0));
+  const prev = specEnt; specEnt = al[0];
+  if (specEnt !== prev) pushFeed('Assistindo ' + specEnt.name, '#7dff8a');
+  specHud(); return true;
+}
+function specStop() { specEnt = null; specHud(); }
+function specHud() {
+  let el = document.getElementById('specHud');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'specHud';
+    el.style.cssText = 'position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:60;padding:8px 18px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font:700 15px system-ui,sans-serif;letter-spacing:.5px;text-align:center;display:none';
+    document.body.appendChild(el);
+    for (const t of ['pointerdown', 'touchstart', 'mousedown', 'click']) el.addEventListener(t, (ev) => ev.stopPropagation());
+  }
+  if (specEnt) {
+    const ally = player && specEnt.team === player.team;
+    el.innerHTML = (ally ? 'ASSISTINDO' : 'VOCÊ FOI ELIMINADO POR') + '<br><span style="color:' + (ally ? '#7dff8a' : '#ff8a6b') + ';font-size:19px">' + String(specEnt.name).replace(/[<>&]/g, '') + '</span>'
+      + '<br><button id="specLobby" style="margin-top:8px;padding:8px 16px;border:0;border-radius:8px;background:#ff4b4b;color:#fff;font:800 13px system-ui,sans-serif;cursor:pointer">VOLTAR AO LOBBY</button>';
+    el.querySelector('#specLobby').onclick = (ev) => { ev.stopPropagation(); specLeave(); };
+    el.style.display = 'block';
+    try { document.exitPointerLock?.(); } catch (_) {}
+  }
+  else el.style.display = 'none';
 }
 
 // Emblema de abate: reinicia a animação de fade a cada eliminação do jogador
@@ -9841,7 +9896,7 @@ function cameraDir() {
 }
 
 function updateCamera() {
-  const e = player;
+  const e = (specEnt && player && !player.alive && specEnt.alive) ? specEnt : player;
   if (e.state === 'plane') {
     // Dentro do avião: a câmera orbita o avião e o mouse move a visão
     const p = planePos();
@@ -9853,7 +9908,7 @@ function updateCamera() {
     camera.lookAt(look[0], look[1], look[2]);
     return;
   }
-  if (driving) { updateCarCamera(); return; }   // [MOD] câmera de perseguição do carro
+  if (driving && e === player) { updateCarCamera(); return; }   // [MOD] câmera de perseguição do carro
   if (fpsOn(e)) {
     const d = cameraDir();
     const _dip = 0.35 * (e.landK || 0);
@@ -11588,6 +11643,7 @@ function fillEndTable(won, rank) {
 }
 function endMatch(won, rank) {
   if (matchOver) return;
+  try { specStop(); } catch (_) {}
   try { NET.onMatchEnd(won, rank); } catch (_) {}
   try { if (won) missionTrack('wins'); if (rank <= 10) missionTrack('top10'); const H = JSON.parse(localStorage.getItem('br_hist') || '[]'); H.unshift({ m: gameMode, t: teamSize, r: rank, k: player ? player.kills : 0, w: !!won, d: Date.now() }); localStorage.setItem('br_hist', JSON.stringify(H.slice(0, 20))); } catch (_) {}
   try {
@@ -16390,7 +16446,7 @@ function softToLobby() {   // volta ao lobby DENTRO do jogo, sem recarregar a p�
   try { closeEmoteWheel(false); } catch (_) {}
   try { resetScene(); } catch (err) { console.warn('resetScene', err); }
   try { if (plane && plane.group) scene.remove(plane.group); } catch (_) {}
-  entities = []; player = null;
+  entities = []; player = null; try { specStop(); } catch (_) {}
   for (const id of ['end', 'hud']) document.getElementById(id)?.classList.add('hidden');
   for (const id of ['winFx', 'waitHud', 'waitFade']) document.getElementById(id)?.classList.remove('on');
   try { const sf = document.getElementById('speedFx'); if (sf) sf.style.opacity = '0'; } catch (_) {}
@@ -17971,7 +18027,7 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     m.unsubs.push(fb.onChild(base + '/hit/' + N.me, { added: (k, v) => onHit(k, v) }));
     m.cancel = [fb.onDisconnectRemove(base + '/p/' + N.me), fb.onDisconnectRemove(base + '/ev/' + N.me), fb.onDisconnectRemove(base + '/hit/' + N.me)];
   }
-  function pkt(uid, v) { const e = N.m && N.m.remotes.get(uid); if (!e || !v) return; e._net = v; e.lastPkt = performance.now(); e.netDrop = 0;
+  function pkt(uid, v) { const e = N.m && N.m.remotes.get(uid); if (!e || !v) return; e._net = v; e.lastPkt = performance.now(); e.netDrop = 0; snap(e, v);
     if (v.l === 0 && e.alive && N.m && !N.m.stop) setTimeout(() => { if (e.alive && e._net && e._net.l === 0) kill(e, null, null); }, 2500); }   // ele mesmo diz que morreu (caso o evento de morte se perca)
   N.ent = (uid) => { const m = N.m; return m ? (m.remotes.get(uid) || (m.bots && m.bots.get(uid)) || null) : null; };
   // anfitrião dos bots = menor uid entre os jogadores ainda conectados (se ele cair, o próximo assume)
@@ -17987,9 +18043,17 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
   };
   function botPkt(uid, v) {
     const m = N.m, e = m && m.bots && m.bots.get(uid); if (!e || !v) return;
-    e._net = v; e.lastPkt = performance.now(); e.netDrop = 0;
+    e._net = v; e.lastPkt = performance.now(); e.netDrop = 0; snap(e, v);
     if (v.l === 0 && e.alive && !m.stop) setTimeout(() => { if (e.alive && e._net && e._net.l === 0 && !N.isHost()) kill(e, null, null); }, 2500);
   }
+  // guarda as últimas posições recebidas para desenhar o movimento suave (um pouco no passado, entre dois pacotes)
+  function snap(e, v) {
+    if (typeof v.x !== 'number') return;
+    const b = e._buf || (e._buf = []);
+    b.push({ t: performance.now(), x: v.x, y: v.y, z: v.z, r: v.r || 0 });
+    if (b.length > 12) b.shift();
+  }
+  const PRED_MAX = 0.35;   // segundos máximos de previsão sem pacote novo
   function onBotHit(uid, key, v) {   // dano em bot chega ao anfitrião, que é quem simula o bot
     const m = N.m; if (!m || !v || !N.isHost()) return;
     N.fb.remove('matches/' + m.mid + '/hit/' + uid + '/' + key).catch(() => {});
@@ -18051,10 +18115,21 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     const gap = performance.now() - e.lastPkt;
     if ((e.netDrop && performance.now() - e.netDrop > 45000) || gap > 90000) { kill(e, null, 'perdeu a conexão'); return; }
     if (gap > 4000) { e.speedNow = 0; return; }   // sem pacotes (app em segundo plano/internet oscilando): fica parado esperando, não morre
-    const k = 1 - Math.exp(-dt * 16), dx = t.x - e.x, dz = t.z - e.z;
-    if (!e._first || Math.hypot(dx, dz) > 25) { e.x = t.x; e.z = t.z; e.y = t.y; e._first = true; }
-    else { e.x += dx * k; e.z += dz * k; e.y += (t.y - e.y) * k; }
-    e.yaw += angleDiff(e.yaw, t.r || 0) * k;
+    const k = 1 - Math.exp(-dt * 16), buf = e._buf;
+    let tx = t.x, ty = t.y, tz = t.z, tr = t.r || 0;
+    if (buf && buf.length >= 2) {   // previsão: estima a velocidade pelos dois últimos pacotes e projeta para o presente (sem atraso)
+      const a = buf[buf.length - 2], b2 = buf[buf.length - 1], span = (b2.t - a.t) / 1000;
+      if (span > 0.01 && span < 1) {
+        const ahead = Math.min(PRED_MAX, (performance.now() - b2.t) / 1000 + 0.05);   // +50 ms ≈ tempo de viagem do pacote
+        const vx = (b2.x - a.x) / span, vz = (b2.z - a.z) / span, vy = (b2.y - a.y) / span;
+        if (Math.hypot(vx, vz) < 60) { tx = b2.x + vx * ahead; tz = b2.z + vz * ahead; ty = b2.y + vy * Math.min(ahead, 0.15); }
+        tr = b2.r + angleDiff(a.r, b2.r) / span * Math.min(ahead, 0.15);
+      }
+    }
+    const dx = tx - e.x, dz = tz - e.z;
+    if (!e._first || Math.hypot(dx, dz) > 25) { e.x = tx; e.z = tz; e.y = ty; e._first = true; }
+    else { const kk = 1 - Math.exp(-dt * 25); e.x += dx * kk; e.z += dz * kk; e.y += (ty - e.y) * kk; }
+    e.yaw += angleDiff(e.yaw, tr) * (1 - Math.exp(-dt * 25));
     e.state = STS[t.s] || 'ground'; e.stance = STK[t.k] || 'stand';
     e.chute = !!t.c; e.aiming = !!t.a; e.onGround = !!t.g; e.sprinting = !!t.sp; e.swimming = !!t.sw;
     e.speedNow = t.v || 0; e.vy = t.vy || 0; e.hp = t.h;
@@ -18065,20 +18140,23 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
   };
   N.tick = (dt) => {
     const m = N.m; if (!N.active || !m || m.stop || !player) return;
-    m.acc += dt; if (m.acc < 0.08) return; m.acc = 0;
+    m.acc += dt; if (m.acc < 0.05) return; const tickDt = m.acc; m.acc = 0;
     const p = player, fb = N.fb, base = 'matches/' + m.mid;
     const s = p.inv.slots[p.inv.active];
     const pk = { x: r2(p.x), y: r2(p.y), z: r2(p.z), r: r3(p.yaw || 0), s: p.state === 'plane' ? 0 : p.state === 'drop' ? 1 : 2, k: p.stance === 'prone' ? 2 : p.stance === 'crouch' ? 1 : 0,
       c: p.chute ? 1 : 0, a: p.aiming ? 1 : 0, g: p.onGround ? 1 : 0, sp: p.sprinting ? 1 : 0, sw: p.swimming ? 1 : 0, v: r1(p.speedNow || 0), vy: r1(p.vy || 0), w: s ? s.type : '', h: Math.round(p.hp), l: p.alive ? 1 : 0, cr: driving ? cars.indexOf(driving) + 1 : 0, cs: drivingSeat, cv: driving ? r1(driving.v || 0) : 0, cst: driving ? r2(driving.steer || 0) : 0, sk: (typeof playerSkin === 'string' ? playerSkin : '') };
     const js = JSON.stringify(pk), t = performance.now();
-    if (js !== m.last || t - m.lastT > 1000) { m.last = js; m.lastT = t; fb.set(base + '/p/' + N.me, pk).catch(() => {}); }
-    if (m.bots && N.isHost()) {   // anfitrião publica os bots
+    if (js !== m.last || t - m.lastT > 500) { m.last = js; m.lastT = t; fb.set(base + '/p/' + N.me, pk).catch(() => {}); }
+    m.bacc = (m.bacc || 0) + tickDt;
+    if (m.bots && N.isHost() && m.bacc >= 0.066) {   // anfitrião publica os bots (~8x por segundo, só os que mudaram)
+      m.bacc = 0;
       const up = {}; let any = false;
       for (const [uid, b] of m.bots) {
         const bs = b.inv.slots[b.inv.active];
         const bp = { x: r2(b.x), y: r2(b.y), z: r2(b.z), r: r3(b.yaw || 0), s: b.state === 'plane' ? 0 : b.state === 'drop' ? 1 : 2, k: b.stance === 'prone' ? 2 : b.stance === 'crouch' ? 1 : 0,
           c: b.chute ? 1 : 0, a: b.aiming ? 1 : 0, g: b.onGround ? 1 : 0, sp: b.sprinting ? 1 : 0, sw: b.swimming ? 1 : 0, v: r1(b.speedNow || 0), vy: r1(b.vy || 0), w: bs ? bs.type : '', h: Math.round(b.hp), l: b.alive ? 1 : 0 };
         const bj = JSON.stringify(bp);
+        if (!b.alive && b._pj === bj) continue;   // bot morto já avisado: não reenvia
         if (bj !== b._pj || t - (b._pt || 0) > 1500) { b._pj = bj; b._pt = t; up[uid] = bp; any = true; }
       }
       if (any) fb.update(base + '/b', up).catch(() => {});
@@ -18109,13 +18187,31 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     N.fb.push('matches/' + m.mid + '/ev/' + N.me, { k: 'd', u: N.me, by: killer && killer.uid ? killer.uid : null, r: reason || null }).catch(() => {});
     N.fb.set('matches/' + m.mid + '/p/' + N.me, { l: 0, x: r2(player.x), y: r2(player.y), z: r2(player.z), r: 0, s: 2, k: 0, g: 1, h: 0 }).catch(() => {});
   };
+  // fim de partida: quem jogou no mesmo time volta junto no mesmo grupo
+  async function regroup(m) {
+    try {
+      if (!m || m._rg || !N.fb || !N.me) return; m._rg = true;
+      const myT = m.teams[N.me]; if (myT === undefined) return;
+      const allies = Object.keys(m.roster || {}).filter((u) => u !== N.me && m.teams[u] === myT);
+      if (!allies.length) return;
+      if (N.pid && N.party && N.party.members && allies.every((u) => N.party.members[u])) return;   // já estamos juntos
+      const pid = ('g' + m.mid + '_' + myT).replace(/[.#$\[\]\/]/g, '_');
+      if (N.pid === pid) return;
+      if (N.pid) await leaveParty(true);
+      const leader = [N.me, ...allies].map(String).sort()[0];
+      await N.fb.update('parties/' + pid, { leader, t: N.fb.TS });
+      await N.fb.set('parties/' + pid + '/members/' + N.me, { n: N.nick, av: N.av, sk: playerSkin, t: N.fb.TS });
+      await N.fb.set('userParty/' + N.me, pid);
+    } catch (err) { console.warn('regroup', err); }
+  }
   N.onMatchEnd = () => {
     const m = N.m; if (!m) return;
+    regroup(m);
     setTimeout(() => { m.stop = true; }, 3500);
   };
   N.leaveMatch = () => {   // sai da partida online sem recarregar a página
     const m = N.m;
-    if (m) { m.stop = true; for (const u of m.unsubs || []) { try { u(); } catch (_) {} } }
+    if (m) { m.stop = true; for (const u of m.unsubs || []) { try { u(); } catch (_) {} } regroup(m); }
     try { N.seedEnd(); } catch (_) {}
     N.m = null; N.active = false; N.seed = null;
     // some da partida para os outros jogadores: apaga sua presença e sai da sala
