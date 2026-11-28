@@ -11245,6 +11245,10 @@ function startMatch(name) {
     return;
   }
   $('menu').classList.add('hidden');
+  // FIX: garante HUD + controles de toque visíveis em TODA partida (antes só aparecia na 1ª; depois de editar o HUD no lobby ele ficava escondido, junto com a zona de olhar)
+  try { if (hudPrevOn || editingHud) { hudPrevOn = false; hudStop(); } } catch (_) {}
+  try { document.body.classList.remove('hprev', 'hedit'); editingHud = false; } catch (_) {}
+  $('hud').classList.remove('hidden');
   lobbyEmote = null; emoteMusicStop(); closeEmoteWheel(false);
   if (preview) { scene.remove(preview.root); preview = null; }
   lobbyLeave();
