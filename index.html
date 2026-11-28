@@ -8357,9 +8357,10 @@ function updateDmgNums(dt) {
   }
 }
 
+const netBotRemote = (e) => e.nbot !== undefined && NET.active && !NET.isHost();   // online: bot simulado por outro jogador (o anfitrião dos bots)
 function damage(e, amount, source) {
   if (!e.alive || waitPh) return;
-  if (e.remote) { NET.onLocalHit(e, amount, source); return; }   // online: quem leva o dano é o próprio jogador atingido
+  if (e.remote || netBotRemote(e)) { NET.onLocalHit(e, amount, source); return; }   // online: quem leva o dano é o próprio jogador atingido
   if (gladBarrierOn()) return;   // barreira: ninguém leva dano
   if (source && source !== e && source.team !== undefined && source.team === e.team) return;   // sem fogo amigo
   if (e.ai && source && source !== e && source.alive) {   // bot reage a quem atirou nele, mesmo sem ver
@@ -8427,6 +8428,7 @@ function updateDmgIndicators(dt) {
 function kill(e, killer, reason) {
   if (!e.alive) return;
   if (e === player && NET.active) NET.onSelfDeath(killer, reason);
+  if (e.nbot !== undefined && NET.active && NET.isHost()) NET.onBotDeath(e, killer, reason);   // avisa os outros jogadores
   e.alive = false;
   e.deathT = matchTime;
   e.hp = 0;
@@ -11665,12 +11667,12 @@ function update(dt) {
     plane.group.position.set(pp.x, pp.y, pp.z);
     const progress = planeRoute.t / planeRoute.dur;
     for (const e of entities) {
-      if (e.state !== 'plane' || e.remote) continue;
+      if (e.state !== 'plane' || e.remote || netBotRemote(e)) continue;
       e.x = pp.x; e.z = pp.z; e.y = pp.y;
       if (!e.isPlayer && progress >= e.jumpAt) jumpEntity(e);
     }
     if (progress >= 1) {
-      for (const e of entities) if (!e.remote) jumpEntity(e);
+      for (const e of entities) if (!e.remote && !netBotRemote(e)) jumpEntity(e);
       plane.group.visible = false;
     }
     for (const prop of plane.props) prop.rotation.z += dt * 40;
@@ -11697,7 +11699,7 @@ function update(dt) {
   updatePlaneSound();
   updateWindSound();
   for (const e of entities) {
-    if (e.remote) { NET.stepRemote(e, dt); continue; }
+    if (e.remote || netBotRemote(e)) { NET.stepRemote(e, dt); continue; }
     if (e === player) { updatePhysics(e, dt); continue; }
     if (!e.alive) continue;
     if (e.state === 'ground') { if (waitPh) waitBot(e, dt); else updateBot(e, dt); }
@@ -11706,7 +11708,7 @@ function update(dt) {
   // Dano da zona
   for (const e of entities) {
     if (!e.alive || e.state !== 'ground') continue;
-    if (!e.remote && gm.zone && !waitPh && W.outsideZone(zs, e.x, e.z)) {
+    if (!e.remote && !netBotRemote(e) && gm.zone && !waitPh && W.outsideZone(zs, e.x, e.z)) {
       e.hp -= zs.dmg * dt;
       if (e.isPlayer) damageFlash = Math.min(0.5, damageFlash + dt * 2);
       if (e.hp <= 0) kill(e, null, 'morreu na zona');
@@ -17932,6 +17934,8 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     const others = [...new Set(Object.values(m.teams).filter((t) => t !== myT))];
     const rel = (t) => (t === myT ? 0 : 1 + others.indexOf(t));
     player.team = 0; player.uid = N.me;
+    m.bots = new Map();
+    entities.forEach((b, i) => { if (!b.isPlayer && !b.remote) { b.nbot = i; b.uid = 'b' + i; m.bots.set(b.uid, b); } });   // bots: mesmo índice/nome em todos os jogadores
     for (const [uid, info] of Object.entries(m.roster)) {
       if (uid === N.me) continue;
       const e = makeEntity({ name: String(info.n || 'Jogador').slice(0, 14), isPlayer: false, x: 0, z: 0 });
@@ -17959,14 +17963,46 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
       removed: (uid) => { const e = m.remotes.get(uid); if (e && e.alive && !m.stop) e.netDrop = performance.now(); },   // queda rápida de conexão: espera voltar antes de dar como morto
     }));
     for (const uid of m.remotes.keys()) m.unsubs.push(fb.onChild(base + '/ev/' + uid, { added: (k, v) => onEv(v) }));
+    m.unsubs.push(fb.onChild(base + '/b', { added: (uid, v) => botPkt(uid, v), changed: (uid, v) => botPkt(uid, v) }));   // estado dos bots (publicado pelo anfitrião)
+    for (const uid of m.bots.keys()) {
+      m.unsubs.push(fb.onChild(base + '/ev/' + uid, { added: (k, v) => onEv(v) }));
+      m.unsubs.push(fb.onChild(base + '/hit/' + uid, { added: (k, v) => onBotHit(uid, k, v) }));
+    }
     m.unsubs.push(fb.onChild(base + '/hit/' + N.me, { added: (k, v) => onHit(k, v) }));
     m.cancel = [fb.onDisconnectRemove(base + '/p/' + N.me), fb.onDisconnectRemove(base + '/ev/' + N.me), fb.onDisconnectRemove(base + '/hit/' + N.me)];
   }
   function pkt(uid, v) { const e = N.m && N.m.remotes.get(uid); if (!e || !v) return; e._net = v; e.lastPkt = performance.now(); e.netDrop = 0;
     if (v.l === 0 && e.alive && N.m && !N.m.stop) setTimeout(() => { if (e.alive && e._net && e._net.l === 0) kill(e, null, null); }, 2500); }   // ele mesmo diz que morreu (caso o evento de morte se perca)
+  N.ent = (uid) => { const m = N.m; return m ? (m.remotes.get(uid) || (m.bots && m.bots.get(uid)) || null) : null; };
+  // anfitrião dos bots = menor uid entre os jogadores ainda conectados (se ele cair, o próximo assume)
+  N.isHost = () => {
+    const m = N.m; if (!N.active || !m) return true;
+    const t = performance.now(); if (N._hT && t - N._hT < 500) return N._h;
+    let best = String(N.me);
+    for (const e of m.remotes.values()) {
+      const ok = !e.netDrop && (e._net ? t - (e.lastPkt || 0) < 6000 : t - m.t0 < 30000);
+      if (ok && String(e.uid) < best) best = String(e.uid);
+    }
+    N._hT = t; N._h = best === String(N.me); return N._h;
+  };
+  function botPkt(uid, v) {
+    const m = N.m, e = m && m.bots && m.bots.get(uid); if (!e || !v) return;
+    e._net = v; e.lastPkt = performance.now(); e.netDrop = 0;
+    if (v.l === 0 && e.alive && !m.stop) setTimeout(() => { if (e.alive && e._net && e._net.l === 0 && !N.isHost()) kill(e, null, null); }, 2500);
+  }
+  function onBotHit(uid, key, v) {   // dano em bot chega ao anfitrião, que é quem simula o bot
+    const m = N.m; if (!m || !v || !N.isHost()) return;
+    N.fb.remove('matches/' + m.mid + '/hit/' + uid + '/' + key).catch(() => {});
+    const e = m.bots.get(uid); if (!e || !e.alive || !player || matchOver) return;
+    damage(e, +v.d || 0, N.ent(v.f) || null);
+  }
+  N.onBotDeath = (e, killer, reason) => {
+    const m = N.m; if (!N.active || !m || m.stop) return;
+    N.fb.push('matches/' + m.mid + '/ev/' + e.uid, { k: 'd', u: e.uid, by: killer && killer.uid ? killer.uid : null, r: reason || null }).catch(() => {});
+  };
   function onEv(v) {
     const m = N.m; if (!m || !v) return;
-    const e = m.remotes.get(v.u); if (!e) return;
+    const e = N.ent(v.u); if (!e) return;
     if (v.k === 's') {
       if (!e.alive) return;
       e.recoil = 1; e.shots = (e.shots || 0) + 1;
@@ -17984,7 +18020,7 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
       safe(() => placeGloo(e, { x: v.x, y: v.y, z: v.z, yaw: v.r || 0 }));
     } else if (v.k === 'd') {
       if (!e.alive) return;
-      const killer = v.by === N.me ? player : (m.remotes.get(v.by) || null);
+      const killer = v.by === N.me ? player : (N.ent(v.by) || null);
       kill(e, killer, v.r || null);
     }
   }
@@ -17992,7 +18028,7 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
     const m = N.m; if (!m || !v) return;
     N.fb.remove('matches/' + m.mid + '/hit/' + N.me + '/' + key).catch(() => {});
     if (!player || !player.alive || !matchRunning || matchOver) return;
-    damage(player, +v.d || 0, m.remotes.get(v.f) || null);
+    damage(player, +v.d || 0, N.ent(v.f) || null);
   }
   // skin do amigo: troca o modelo do jogador remoto pela skin que ele está usando
   function netSkin(e, sk) {
@@ -18036,12 +18072,27 @@ background:linear-gradient(110deg,#6a2be0,#9b5cff 50%,#c08bff);box-shadow:0 0 22
       c: p.chute ? 1 : 0, a: p.aiming ? 1 : 0, g: p.onGround ? 1 : 0, sp: p.sprinting ? 1 : 0, sw: p.swimming ? 1 : 0, v: r1(p.speedNow || 0), vy: r1(p.vy || 0), w: s ? s.type : '', h: Math.round(p.hp), l: p.alive ? 1 : 0, cr: driving ? cars.indexOf(driving) + 1 : 0, cs: drivingSeat, cv: driving ? r1(driving.v || 0) : 0, cst: driving ? r2(driving.steer || 0) : 0, sk: (typeof playerSkin === 'string' ? playerSkin : '') };
     const js = JSON.stringify(pk), t = performance.now();
     if (js !== m.last || t - m.lastT > 1000) { m.last = js; m.lastT = t; fb.set(base + '/p/' + N.me, pk).catch(() => {}); }
-    for (const uid in N.hitAcc) { const d = N.hitAcc[uid]; if (d > 0) fb.push(base + '/hit/' + uid, { f: N.me, d: Math.round(d) }).catch(() => {}); }
+    if (m.bots && N.isHost()) {   // anfitrião publica os bots
+      const up = {}; let any = false;
+      for (const [uid, b] of m.bots) {
+        const bs = b.inv.slots[b.inv.active];
+        const bp = { x: r2(b.x), y: r2(b.y), z: r2(b.z), r: r3(b.yaw || 0), s: b.state === 'plane' ? 0 : b.state === 'drop' ? 1 : 2, k: b.stance === 'prone' ? 2 : b.stance === 'crouch' ? 1 : 0,
+          c: b.chute ? 1 : 0, a: b.aiming ? 1 : 0, g: b.onGround ? 1 : 0, sp: b.sprinting ? 1 : 0, sw: b.swimming ? 1 : 0, v: r1(b.speedNow || 0), vy: r1(b.vy || 0), w: bs ? bs.type : '', h: Math.round(b.hp), l: b.alive ? 1 : 0 };
+        const bj = JSON.stringify(bp);
+        if (bj !== b._pj || t - (b._pt || 0) > 1500) { b._pj = bj; b._pt = t; up[uid] = bp; any = true; }
+      }
+      if (any) fb.update(base + '/b', up).catch(() => {});
+    }
+    for (const k in N.hitAcc) { const d = N.hitAcc[k]; if (d > 0) { const [tu, fu] = k.split('|'); fb.push(base + '/hit/' + tu, { f: fu || N.me, d: Math.round(d) }).catch(() => {}); } }
     N.hitAcc = {};
   };
   N.onLocalHit = (e, amount, source) => {
-    if (!N.active || source !== player || !e.uid || e.team === player.team) return;
-    N.hitAcc[e.uid] = (N.hitAcc[e.uid] || 0) + amount;
+    if (!N.active || !e.uid) return;
+    const own = source === player, bot = !!source && source.nbot !== undefined && N.isHost();   // meu tiro, ou tiro de bot simulado por mim
+    if (!own && !bot) return;
+    if (source && source.team !== undefined && e.team === source.team) return;
+    const k = e.uid + (own ? '' : '|' + source.uid);
+    N.hitAcc[k] = (N.hitAcc[k] || 0) + amount;
   };
   N.onShot = (e, d) => {
     const m = N.m; if (!N.active || !m || m.stop || e !== player) return;
